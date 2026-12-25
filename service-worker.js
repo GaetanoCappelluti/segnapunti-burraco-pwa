@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'segnapunti-burraco-v1';
+const CACHE_VERSION = 'segnapunti-burraco-v2-3giocatori';
 const APP_SHELL = [
   './',
   './index.html',
