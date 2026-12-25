@@ -1,0 +1,41 @@
+name: Unpack PWA icons
+
+on:
+  push:
+    paths:
+      - segnapunti-burraco-github-upload.zip
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract provided PNG icons
+        run: |
+          set -euo pipefail
+          test -f segnapunti-burraco-github-upload.zip
+          rm -rf /tmp/icons-upload
+          mkdir -p /tmp/icons-upload icons
+          unzip -o segnapunti-burraco-github-upload.zip -d /tmp/icons-upload
+          find /tmp/icons-upload -type f -iname '*.png' -print
+          for name in icon-192.png icon-512.png icon-maskable-512.png apple-touch-icon.png; do
+            src=$(find /tmp/icons-upload -type f -name "$name" | head -n 1)
+            if [ -n "$src" ]; then cp "$src" "icons/$name"; fi
+          done
+          ls -l icons
+          test -f icons/icon-192.png
+          test -f icons/icon-512.png
+          test -f icons/icon-maskable-512.png
+          rm segnapunti-burraco-github-upload.zip
+          rm .github/workflows/unpack-icons.yml
+      - name: Commit icons
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A -- icons segnapunti-burraco-github-upload.zip .github/workflows/unpack-icons.yml
+          git commit -m "Add PWA icons"
+          git push
